@@ -149,9 +149,15 @@
 
   <ItemGroup>
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Model\Order.cpp" />
+    <ClCompile Include="Model\Sample.cpp" />
+    <ClCompile Include="Model\OrderRepository.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common\Types.h" />
+    <ClInclude Include="Model\Order.h" />
+    <ClInclude Include="Model\Sample.h" />
+    <ClInclude Include="Model\OrderRepository.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
