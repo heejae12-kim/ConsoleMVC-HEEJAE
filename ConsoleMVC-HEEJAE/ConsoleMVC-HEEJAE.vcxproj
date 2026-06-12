@@ -152,12 +152,16 @@
     <ClCompile Include="Model\Order.cpp" />
     <ClCompile Include="Model\Sample.cpp" />
     <ClCompile Include="Model\OrderRepository.cpp" />
+    <ClCompile Include="View\MainView.cpp" />
+    <ClCompile Include="View\OrderView.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common\Types.h" />
     <ClInclude Include="Model\Order.h" />
     <ClInclude Include="Model\Sample.h" />
     <ClInclude Include="Model\OrderRepository.h" />
+    <ClInclude Include="View\MainView.h" />
+    <ClInclude Include="View\OrderView.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

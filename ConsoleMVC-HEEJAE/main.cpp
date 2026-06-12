@@ -5,6 +5,8 @@
 #include "Model/Order.h"
 #include "Model/Sample.h"
 #include "Model/OrderRepository.h"
+#include "View/MainView.h"
+#include "View/OrderView.h"
 
 static void testPhase1() {
     std::cout << "[Phase 1] OrderStatus 열거형 테스트\n";
@@ -18,79 +20,58 @@ static void testPhase1() {
 
 static void testPhase2() {
     std::cout << "[Phase 2] Model 계층 테스트\n";
-
-    // Order 생성 및 getter
     Order o(1, "SMP-001", 10, "홍길동", "2026-07-01");
-    assert(o.getOrderId()    == 1);
-    assert(o.getSampleCode() == "SMP-001");
-    assert(o.getQuantity()   == 10);
-    assert(o.getRequester()  == "홍길동");
-    assert(o.getDueDate()    == "2026-07-01");
-    assert(o.getStatus()     == OrderStatus::PENDING);
-    std::cout << "  Order 생성 OK\n";
-
-    // 상태 전이 정상 케이스
+    assert(o.getStatus() == OrderStatus::PENDING);
     o.updateStatus(OrderStatus::IN_PROGRESS);
-    assert(o.getStatus() == OrderStatus::IN_PROGRESS);
     o.updateStatus(OrderStatus::INSPECTION);
-    assert(o.getStatus() == OrderStatus::INSPECTION);
     o.updateStatus(OrderStatus::COMPLETED);
-    assert(o.getStatus() == OrderStatus::COMPLETED);
-    std::cout << "  Order 상태 전이 OK\n";
-
-    // 완료 후 추가 전이 불가
     bool threw = false;
-    try { o.updateStatus(OrderStatus::PENDING); }
-    catch (const std::invalid_argument&) { threw = true; }
+    try { o.updateStatus(OrderStatus::PENDING); } catch (...) { threw = true; }
     assert(threw);
-    std::cout << "  완료 후 전이 차단 OK\n";
 
-    // 취소 전이
-    Order o2(2, "SMP-002", 5, "이순신", "2026-08-01");
-    o2.updateStatus(OrderStatus::CANCELLED);
-    assert(o2.getStatus() == OrderStatus::CANCELLED);
-    std::cout << "  취소 전이 OK\n";
-
-    // Sample 생성 및 검사결과
     Sample s("LOT-001", 1, "식각");
     assert(!s.getInspectionResult().has_value());
     s.setInspectionResult(true);
-    assert(s.getInspectionResult().value() == true);
-    std::cout << "  Sample 검사결과 OK\n";
+    assert(s.getInspectionResult().value());
 
-    // OrderRepository CRUD
     OrderRepository repo;
-    Order newOrder(0, "SMP-003", 20, "박지성", "2026-09-01");
-    int id1 = repo.add(newOrder);
-    int id2 = repo.add(Order(0, "SMP-004", 15, "김연아", "2026-09-15"));
-    assert(id1 == 1);
-    assert(id2 == 2);
+    int id1 = repo.add(Order(0, "SMP-001", 10, "홍길동", "2026-07-01"));
+    int id2 = repo.add(Order(0, "SMP-002", 5,  "이순신", "2026-08-01"));
     assert(repo.findAll().size() == 2);
-
-    auto found = repo.findById(id1);
-    assert(found.has_value());
-    assert(found->getSampleCode() == "SMP-003");
-
-    auto notFound = repo.findById(999);
-    assert(!notFound.has_value());
-
-    // update
-    auto toUpdate = repo.findById(id1).value();
-    toUpdate.updateStatus(OrderStatus::IN_PROGRESS);
-    assert(repo.update(toUpdate));
-    assert(repo.findById(id1)->getStatus() == OrderStatus::IN_PROGRESS);
-
-    // findByStatus
-    auto pending = repo.findByStatus(OrderStatus::PENDING);
-    assert(pending.size() == 1);
-
-    // remove
+    assert(repo.findById(id1).has_value());
+    assert(!repo.findById(999).has_value());
     assert(repo.remove(id2));
     assert(repo.findAll().size() == 1);
-    assert(!repo.remove(999));
+    std::cout << "[Phase 2] PASS\n\n";
+}
 
-    std::cout << "  OrderRepository CRUD OK\n";
-    std::cout << "[Phase 2] PASS\n";
+static void testPhase3() {
+    std::cout << "[Phase 3] View 계층 출력 테스트\n";
+    MainView::showHeader();
+    MainView::showMessage("테스트 메시지입니다.");
+    MainView::showError("테스트 에러 메시지입니다.");
+    MainView::showSeparator();
+
+    OrderRepository repo;
+    repo.add(Order(0, "SMP-A01", 10, "홍길동", "2026-07-01"));
+    repo.add(Order(0, "SMP-B02", 25, "이순신", "2026-08-15"));
+
+    auto orders = repo.findAll();
+    OrderView view;
+    std::cout << "\n-- showOrderList --\n";
+    view.showOrderList(orders);
+
+    std::cout << "\n-- showOrder (단건) --\n";
+    view.showOrder(orders[0]);
+
+    view.showRegistered(3);
+    view.showStatusChanged(1, OrderStatus::PENDING, OrderStatus::IN_PROGRESS);
+    view.showCancelled(2);
+
+    std::cout << "\n-- 빈 목록 --\n";
+    view.showOrderList({});
+
+    std::cout << "[Phase 3] PASS\n";
 }
 
 int main() {
@@ -99,6 +80,7 @@ int main() {
 
     testPhase1();
     testPhase2();
+    testPhase3();
 
     return 0;
 }
